@@ -1,0 +1,769 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>РђРЅРєРµС‚С‹ вЂ” РїРµСЂРµРЅРѕСЃ РІ С„РѕСЂРјСѓ РґРёСЃС‚СЂРёР±СЊСЋС‚РѕСЂР°</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #101216;
+      color: #eef0f4;
+      font-size: 17px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; }
+
+    main {
+      width: min(1100px, calc(100% - 32px));
+      margin: 32px auto 64px;
+    }
+
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 4vw, 2.1rem); }
+    .intro { margin: 0 0 24px; color: #aeb4c0; }
+
+    .input-panel, .card {
+      border: 1px solid #30343d;
+      border-radius: 14px;
+      background: #191c22;
+    }
+
+    .input-panel { padding: 18px; margin-bottom: 22px; }
+    .input-panel.collapsed .input-body { display: none; }
+
+    .input-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .input-action-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+    .input-actions h2 { margin: 0; font-size: 1.1rem; }
+    .input-body { margin-top: 16px; }
+
+    textarea {
+      display: block;
+      width: 100%;
+      min-height: 230px;
+      resize: vertical;
+      padding: 14px;
+      border: 1px solid #414753;
+      border-radius: 9px;
+      background: #111318;
+      color: #eef0f4;
+      font: 15px/1.5 Consolas, "Courier New", monospace;
+    }
+
+    textarea:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 3px solid #86aaff;
+      outline-offset: 2px;
+    }
+
+    .input-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 14px; }
+
+    button, .file-label {
+      border: 1px solid #414753;
+      border-radius: 8px;
+      background: #242933;
+      color: #eef0f4;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .action-button, .file-label { padding: 10px 16px; }
+    .action-button.primary { border-color: #6488e8; background: #3157b7; }
+    .action-button:disabled { cursor: not-allowed; opacity: .55; }
+    button:hover, .file-label:hover { background: #303744; }
+    .action-button.primary:hover { background: #4069ca; }
+    input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+    .hint { color: #aeb4c0; font-size: .9rem; }
+    .error { color: #ff9b9b; margin: 12px 0 0; }
+
+    #cards { display: grid; gap: 18px; }
+
+    .card { padding: 20px; border-color: #3a404b; }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .header-main { min-width: 0; flex: 1; }
+    .header-id { font-size: 1.2rem; font-weight: 750; letter-spacing: .02em; }
+    .header-title { margin-top: 5px; color: #b8c0ce; overflow-wrap: anywhere; }
+    .paid-badge, .warning-badge {
+      display: inline-block;
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: .76rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .paid-badge { color: #211600; background: #f6c453; }
+    .warning-badge { color: #fff0d1; background: #694519; margin-left: 8px; }
+    .section { margin-top: 15px; }
+    .section-title { margin: 0 0 7px; color: #aeb4c0; font-size: .88rem; font-weight: 650; }
+    .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 7px; }
+
+    .copy-field {
+      width: 100%;
+      min-height: 54px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      overflow-wrap: anywhere;
+      border-color: #363b45;
+      background: #1c1f25;
+      line-height: 1.4;
+      transition: background .15s, border-color .15s, opacity .15s;
+    }
+
+    .copy-field:hover { border-color: #697486; background: #252932; }
+    .copy-field.copied { border-color: #506253; color: #d0d7d1; opacity: .82; }
+    .copy-field.just-copied { background: #2a3a2f; border-color: #74a880; opacity: 1; }
+    .copy-value { min-width: 0; white-space: pre-wrap; }
+    .copy-state { flex: 0 0 auto; color: #91d6a4; font-size: .78rem; }
+    .copy-field.copied:not(.just-copied) .copy-state { color: #9bb4a0; }
+
+    .role-badge {
+      flex: 0 0 auto;
+      padding: 3px 7px;
+      border-radius: 5px;
+      background: #39404c;
+      color: #d2d8e2;
+      font-size: .78rem;
+    }
+
+    .role-badge.missing { color: #ffe0e0; background: #742f36; }
+    .reference { color: #b9bec8; }
+    .reference-row { margin: 5px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .reference-label { color: #c8cdd5; }
+    .reference-value { padding: 12px 14px; border: 1px solid #30343c; border-radius: 8px; background: #1c1f25; }
+    .track-entry { margin-top: 13px; padding: 12px; border: 1px solid #30343c; border-radius: 9px; background: #191c22; }
+    .track-entry-title { margin: 0 0 10px; color: #aeb4c0; font-size: .86rem; font-weight: 650; }
+    .track-part + .track-part { margin-top: 10px; }
+    .track-part-label { margin: 0 0 5px; color: #aeb4c0; font-size: .78rem; }
+    .track-artists.same .copy-field { color: #aeb4c0; opacity: .68; }
+    .track-artists.different .copy-field { border-color: #745f92; background: #26212e; }
+    .track-artists.different .copy-field:hover { border-color: #a88bce; background: #30273c; }
+    .plain-note { margin: 9px 0 0; color: #c0c5cf; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .unknown { padding: 12px 14px; border: 1px solid #66562f; border-radius: 9px; background: #29251b; }
+    .unknown h3 { margin: 0 0 10px; color: #f0ce77; font-size: 1rem; }
+    .unknown-item { margin: 10px 0 0; }
+    .unknown-question { color: #e0c982; font-weight: 700; }
+    .unknown-answer { margin-top: 4px; color: #e0d9c5; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .empty { padding: 26px; border: 1px dashed #414753; border-radius: 12px; text-align: center; color: #aeb4c0; }
+
+    @media (max-width: 600px) {
+      main { width: min(100% - 20px, 1100px); margin-top: 18px; }
+      .input-panel, .card { padding: 14px; }
+      .card-header { flex-wrap: wrap; }
+      .fields { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>РђРЅРєРµС‚С‹ РґР»СЏ РґРёСЃС‚СЂРёР±СЊСЋС‚РѕСЂР°</h1>
+    <p class="intro">РќР°Р¶РёРјР°Р№С‚Рµ РЅР° Р·РЅР°С‡РµРЅРёРµ, С‡С‚РѕР±С‹ СЃРєРѕРїРёСЂРѕРІР°С‚СЊ РµРіРѕ. РЎРєРѕРїРёСЂРѕРІР°РЅРЅРѕРµ РїРѕР»Рµ Р±СѓРґРµС‚ РѕС‚РјРµС‡РµРЅРѕ.</p>
+
+    <section class="input-panel" id="inputPanel" aria-label="Р’РІРѕРґ Р°РЅРєРµС‚">
+      <div class="input-actions">
+        <h2>РСЃС…РѕРґРЅС‹Р№ С‚РµРєСЃС‚</h2>
+        <div class="input-action-buttons">
+          <button class="action-button" id="downloadPageButton" type="button" disabled>РЎРєР°С‡Р°С‚СЊ СЃС‚СЂР°РЅРёС†Сѓ HTML</button>
+          <button class="action-button" id="toggleInput" type="button" aria-expanded="true">РЎРІРµСЂРЅСѓС‚СЊ РІРІРѕРґ</button>
+        </div>
+      </div>
+      <div class="input-body">
+        <textarea id="sourceText" spellcheck="false" placeholder="Р’СЃС‚Р°РІСЊС‚Рµ СЃСЋРґР° С‚РµРєСЃС‚ Р°РЅРєРµС‚..."></textarea>
+        <div class="input-controls">
+          <button class="action-button primary" id="buildButton" type="button">РЎРѕР±СЂР°С‚СЊ</button>
+          <label class="file-label" for="fileInput">Р’С‹Р±СЂР°С‚СЊ .txt С„Р°Р№Р»</label>
+          <input id="fileInput" type="file" accept=".txt,text/plain">
+          <span class="hint" id="formCount" aria-live="polite"></span>
+        </div>
+        <p class="error" id="inputError" role="alert" hidden></p>
+      </div>
+    </section>
+
+    <section id="cards" aria-live="polite"></section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const sourceText = document.getElementById("sourceText");
+      const cardsRoot = document.getElementById("cards");
+      const inputPanel = document.getElementById("inputPanel");
+      const toggleInput = document.getElementById("toggleInput");
+      const inputError = document.getElementById("inputError");
+      const formCount = document.getElementById("formCount");
+      const downloadPageButton = document.getElementById("downloadPageButton");
+      const DEFAULT_PARSED_FORMS = "643845575STRADAMUSIC\r\n\r\nQ: Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°:\r\nA: Single (1 С‚СЂРµРє)\r\n\r\nQ: РћСЃРЅРѕРІРЅРѕР№ Р°СЂС‚РёСЃС‚(С‹)/РЅРёРєРЅРµР№Рј(С‹):\r\nA: Anrovia (???)\r\n\r\nQ: РќР°Р·РІР°РЅРёРµ С‚СЂРµРєР°:\r\nA: Avernal (Mega Slowed)\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ РѕР±Р»РѕР¶РєРµ:\r\nA: Р§Р°СЃС‚РёС‡РЅРѕ\r\n\r\nQ: Р–Р°РЅСЂ:\r\nA: Electronica\r\n\r\nQ: РРјСЏ Рё Р¤Р°РјРёР»РёСЏ Р°СЂС‚РёСЃС‚Р° (РќР° СЂСѓСЃСЃРєРѕРј, Р»РёР±Рѕ Р°РЅРіР»РёР№СЃРєРѕРј):\r\nA: Anatolii Shatokhin (???)\r\n\r\n=====\r\nQ: РќРµРЅРѕСЂРјР°С‚РёРІРЅР°СЏ Р»РµРєСЃРёРєР°:\r\nA: РќРµС‚\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ С‚СЂРµРєРµ:\r\nA: Р‘РµР· РР, С‚РІРѕСЂС‡РµСЃС‚РІРѕ С‡РµР»РѕРІРµРєР°\r\n\r\nQ: Р’СЂРµРјСЏ РЅР°С‡Р°Р»Р° РѕС‚СЂС‹РІРєР° (РґР»СЏ Tik-Tok, Apple Music, VK РњСѓР·С‹РєР°)\r\nA: 0\r\n\r\n=====\r\nQ: Р”Р°С‚Р° СЂРµР»РёР·Р°:\r\nA: 17.12.2026\r\n\r\nQ: РџРѕРґРєР»СЋС‡РµРЅРёРµ YouTube Content ID:\r\nA: РќРµС‚\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Soundcloud:\r\nA: РќРµС‚\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Instagram:\r\nA: РќРµС‚\r\n\r\n=====\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Apple Music:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Spotify:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\n\r\n##########\r\n\r\n668589773STRADAMUSIC\r\n\r\nQ: Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°:\r\nA: Single (1 С‚СЂРµРє)\r\n\r\nQ: РћСЃРЅРѕРІРЅРѕР№ Р°СЂС‚РёСЃС‚(С‹)/РЅРёРєРЅРµР№Рј(С‹):\r\nA: slfyz (???), skveid (???)\r\n\r\nQ: РќР°Р·РІР°РЅРёРµ С‚СЂРµРєР°:\r\nA: slfyz, skveid - look back\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ РѕР±Р»РѕР¶РєРµ:\r\nA: Р§Р°СЃС‚РёС‡РЅРѕ\r\n\r\nQ: Р–Р°РЅСЂ:\r\nA: Rap\r\n\r\nQ: РРјСЏ Рё Р¤Р°РјРёР»РёСЏ Р°СЂС‚РёСЃС‚Р° (РќР° СЂСѓСЃСЃРєРѕРј, Р»РёР±Рѕ Р°РЅРіР»РёР№СЃРєРѕРј):\r\nA: Nikita Stepkin (???)\r\nAlexey Sobolev (???)\r\n\r\n=====\r\nQ: РќРµРЅРѕСЂРјР°С‚РёРІРЅР°СЏ Р»РµРєСЃРёРєР°:\r\nA: Р•СЃС‚СЊ\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ С‚СЂРµРєРµ:\r\nA: Р‘РµР· РР, С‚РІРѕСЂС‡РµСЃС‚РІРѕ С‡РµР»РѕРІРµРєР°\r\n\r\nQ: Р’СЂРµРјСЏ РЅР°С‡Р°Р»Р° РѕС‚СЂС‹РІРєР° (РґР»СЏ Tik-Tok, Apple Music, VK РњСѓР·С‹РєР°)\r\nA: 0\r\n\r\n=====\r\nQ: Р”Р°С‚Р° СЂРµР»РёР·Р°:\r\nA: 25.12.2026\r\n\r\nQ: РџРѕРґРєР»СЋС‡РµРЅРёРµ YouTube Content ID:\r\nA: Р”Р°\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Soundcloud:\r\nA: Р”Р°\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Instagram:\r\nA: Р”Р°\r\n\r\nQ: Р”РѕРї. РєРѕРјРјРµРЅС‚Р°СЂРёР№ Рє СЂРµР»РёР·Сѓ:\r\nA: РџРѕРјРµС‚РєР°: [!].\r\n\r\nQ: Р”РѕРї. РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё:\r\nA: РўРµРєСЃС‚/РЎРёРЅС…СЂРѕРЅРёР·РёСЂРѕРІР°РЅРЅС‹Р№ (РљР°СЂР°РѕРєРµ) С‚РµРєСЃС‚\r\n\r\n=====\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Apple Music:\r\nA: РќРµС‚Сѓ, РЅСѓР¶РЅРѕ СЃРѕР·РґР°С‚СЊ\r\n\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Spotify:\r\nA: РќРµС‚Сѓ, РЅСѓР¶РЅРѕ СЃРѕР·РґР°С‚СЊ\r\n\r\nвљ  РќР•РР—Р’Р•РЎРўРќР«Р• РџРћР›РЇ (СЃРєСЂРёРїС‚ РЅРµ Р·РЅР°РµС‚, С‡С‚Рѕ СЃ РЅРёРјРё РґРµР»Р°С‚СЊ):\r\nQ: РЎСЃС‹Р»РєР° РЅР° СЃРєР°С‡РёРІР°РЅРёРµ С‚РµРєСЃС‚Р° РїРµСЃРЅРё/РїРµСЃРµРЅ:\r\nA: Р’ Р°СЂС…РёРІРµ. Р‘РµР· СЃРёРЅС…СЂРѕРЅРёР·Р°С†РёРё. Р•СЃР»Рё Р±СѓРґСѓС‚ РїСЂРѕР±Р»РµРјС‹ СЃ С‚РµРєСЃС‚РѕРј С‚Рѕ РјРѕР¶РЅРѕ РµРіРѕ РЅРµ РґРµР»Р°С‚СЊ.\r\n\r\n\r\n##########\r\n\r\n643845575STRADAMUSIC\r\n\r\nQ: Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°:\r\nA: Single (1 С‚СЂРµРє)\r\n\r\nQ: РћСЃРЅРѕРІРЅРѕР№ Р°СЂС‚РёСЃС‚(С‹)/РЅРёРєРЅРµР№Рј(С‹):\r\nA: Anrovia (???)\r\n\r\nQ: РќР°Р·РІР°РЅРёРµ С‚СЂРµРєР°:\r\nA: Moonfade (Ultra Slowed)\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ РѕР±Р»РѕР¶РєРµ:\r\nA: Р§Р°СЃС‚РёС‡РЅРѕ\r\n\r\nQ: Р–Р°РЅСЂ:\r\nA: Electronica\r\n\r\nQ: РРјСЏ Рё Р¤Р°РјРёР»РёСЏ Р°СЂС‚РёСЃС‚Р° (РќР° СЂСѓСЃСЃРєРѕРј, Р»РёР±Рѕ Р°РЅРіР»РёР№СЃРєРѕРј):\r\nA: Anatolii Shatokhin (???)\r\n\r\n=====\r\nQ: РќРµРЅРѕСЂРјР°С‚РёРІРЅР°СЏ Р»РµРєСЃРёРєР°:\r\nA: РќРµС‚\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ С‚СЂРµРєРµ:\r\nA: Р‘РµР· РР, С‚РІРѕСЂС‡РµСЃС‚РІРѕ С‡РµР»РѕРІРµРєР°\r\n\r\nQ: Р’СЂРµРјСЏ РЅР°С‡Р°Р»Р° РѕС‚СЂС‹РІРєР° (РґР»СЏ Tik-Tok, Apple Music, VK РњСѓР·С‹РєР°)\r\nA: 0\r\n\r\n=====\r\nQ: Р”Р°С‚Р° СЂРµР»РёР·Р°:\r\nA: 31.12.2026\r\n\r\nQ: РџРѕРґРєР»СЋС‡РµРЅРёРµ YouTube Content ID:\r\nA: РќРµС‚\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Soundcloud:\r\nA: РќРµС‚\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Instagram:\r\nA: РќРµС‚\r\n\r\n=====\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Apple Music:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Spotify:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\n\r\n##########\r\n\r\n643845575STRADAMUSIC\r\n\r\nQ: Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°:\r\nA: Single (1 С‚СЂРµРє)\r\n\r\nQ: РћСЃРЅРѕРІРЅРѕР№ Р°СЂС‚РёСЃС‚(С‹)/РЅРёРєРЅРµР№Рј(С‹):\r\nA: Anrovia (???)\r\n\r\nQ: РќР°Р·РІР°РЅРёРµ С‚СЂРµРєР°:\r\nA: Ashley (Ultra Slowed)\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ РѕР±Р»РѕР¶РєРµ:\r\nA: Р§Р°СЃС‚РёС‡РЅРѕ\r\n\r\nQ: Р–Р°РЅСЂ:\r\nA: Electronica\r\n\r\nQ: РРјСЏ Рё Р¤Р°РјРёР»РёСЏ Р°СЂС‚РёСЃС‚Р° (РќР° СЂСѓСЃСЃРєРѕРј, Р»РёР±Рѕ Р°РЅРіР»РёР№СЃРєРѕРј):\r\nA: Anatolii Shatokhin (???)\r\n\r\n=====\r\nQ: РќРµРЅРѕСЂРјР°С‚РёРІРЅР°СЏ Р»РµРєСЃРёРєР°:\r\nA: РќРµС‚\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ С‚СЂРµРєРµ:\r\nA: Р‘РµР· РР, С‚РІРѕСЂС‡РµСЃС‚РІРѕ С‡РµР»РѕРІРµРєР°\r\n\r\nQ: Р’СЂРµРјСЏ РЅР°С‡Р°Р»Р° РѕС‚СЂС‹РІРєР° (РґР»СЏ Tik-Tok, Apple Music, VK РњСѓР·С‹РєР°)\r\nA: 0\r\n\r\n=====\r\nQ: Р”Р°С‚Р° СЂРµР»РёР·Р°:\r\nA: 14.01.2027\r\n\r\nQ: РџРѕРґРєР»СЋС‡РµРЅРёРµ YouTube Content ID:\r\nA: РќРµС‚\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Soundcloud:\r\nA: РќРµС‚\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Instagram:\r\nA: РќРµС‚\r\n\r\nQ: Р”РѕРї. РєРѕРјРјРµРЅС‚Р°СЂРёР№ Рє СЂРµР»РёР·Сѓ:\r\nA: РўРѕР»СЊРєРѕ СЂРѕСЃСЃРёР№СЃРєРёРµ РїР»РѕС‰Р°РґРєРё\r\n\r\n=====\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Apple Music:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Spotify:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\n\r\n##########\r\n\r\n643845575STRADAMUSIC\r\n\r\nQ: Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°:\r\nA: Single (1 С‚СЂРµРє)\r\n\r\nQ: РћСЃРЅРѕРІРЅРѕР№ Р°СЂС‚РёСЃС‚(С‹)/РЅРёРєРЅРµР№Рј(С‹):\r\nA: Anrovia (???)\r\n\r\nQ: РќР°Р·РІР°РЅРёРµ С‚СЂРµРєР°:\r\nA: Ennui (Mega Slowed)\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ РѕР±Р»РѕР¶РєРµ:\r\nA: Р§Р°СЃС‚РёС‡РЅРѕ\r\n\r\nQ: Р–Р°РЅСЂ:\r\nA: Electronica\r\n\r\nQ: РРјСЏ Рё Р¤Р°РјРёР»РёСЏ Р°СЂС‚РёСЃС‚Р° (РќР° СЂСѓСЃСЃРєРѕРј, Р»РёР±Рѕ Р°РЅРіР»РёР№СЃРєРѕРј):\r\nA: Anatolii Shatokhin (???)\r\n\r\n=====\r\nQ: РќРµРЅРѕСЂРјР°С‚РёРІРЅР°СЏ Р»РµРєСЃРёРєР°:\r\nA: РќРµС‚\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ С‚СЂРµРєРµ:\r\nA: Р‘РµР· РР, С‚РІРѕСЂС‡РµСЃС‚РІРѕ С‡РµР»РѕРІРµРєР°\r\n\r\nQ: Р’СЂРµРјСЏ РЅР°С‡Р°Р»Р° РѕС‚СЂС‹РІРєР° (РґР»СЏ Tik-Tok, Apple Music, VK РњСѓР·С‹РєР°)\r\nA: 0\r\n\r\n=====\r\nQ: Р”Р°С‚Р° СЂРµР»РёР·Р°:\r\nA: 28.01.2027\r\n\r\nQ: РџРѕРґРєР»СЋС‡РµРЅРёРµ YouTube Content ID:\r\nA: РќРµС‚\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Soundcloud:\r\nA: РќРµС‚\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Instagram:\r\nA: РќРµС‚\r\n\r\nQ: Р”РѕРї. РєРѕРјРјРµРЅС‚Р°СЂРёР№ Рє СЂРµР»РёР·Сѓ:\r\nA: РўРѕР»СЊРєРѕ СЂРѕСЃСЃРёР№СЃРєРёРµ РїР»РѕС‰Р°РґРєРё\r\n\r\n=====\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Apple Music:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Spotify:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\n\r\n##########\r\n\r\n1086244504STRADAMUSIC\r\n\r\nQ: Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°:\r\nA: Single (1 С‚СЂРµРє)\r\n\r\nQ: РћСЃРЅРѕРІРЅРѕР№ Р°СЂС‚РёСЃС‚(С‹)/РЅРёРєРЅРµР№Рј(С‹):\r\nA: KVTANAй™°й™Ѕ (???)\r\n\r\nQ: РќР°Р·РІР°РЅРёРµ С‚СЂРµРєР°:\r\nA: Fast and Furious (Phonk)\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ РѕР±Р»РѕР¶РєРµ:\r\nA: РќРµС‚\r\n\r\nQ: Р–Р°РЅСЂ:\r\nA: Phonk\r\n\r\nQ: РРјСЏ Рё Р¤Р°РјРёР»РёСЏ Р°СЂС‚РёСЃС‚Р° (РќР° СЂСѓСЃСЃРєРѕРј, Р»РёР±Рѕ Р°РЅРіР»РёР№СЃРєРѕРј):\r\nA: Maxim Pyatibratov (???)\r\n\r\n=====\r\nQ: РќРµРЅРѕСЂРјР°С‚РёРІРЅР°СЏ Р»РµРєСЃРёРєР°:\r\nA: Р•СЃС‚СЊ\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ С‚СЂРµРєРµ:\r\nA: Р‘РµР· РР, С‚РІРѕСЂС‡РµСЃС‚РІРѕ С‡РµР»РѕРІРµРєР°\r\n\r\nQ: Р’СЂРµРјСЏ РЅР°С‡Р°Р»Р° РѕС‚СЂС‹РІРєР° (РґР»СЏ Tik-Tok, Apple Music, VK РњСѓР·С‹РєР°)\r\nA: 0\r\n\r\n=====\r\nQ: Р”Р°С‚Р° СЂРµР»РёР·Р°:\r\nA: 25.12.2026\r\n\r\nQ: РџРѕРґРєР»СЋС‡РµРЅРёРµ YouTube Content ID:\r\nA: Р”Р°\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Soundcloud:\r\nA: Р”Р°\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Instagram:\r\nA: Р”Р°\r\n\r\nQ: Р”РѕРї. РєРѕРјРјРµРЅС‚Р°СЂРёР№ Рє СЂРµР»РёР·Сѓ:\r\nA: РџРѕС‡РµРјСѓ С‚Р°РєРёРµ С„РѕС‚Рѕ-РґРѕРєР°Р·Р°С‚РµР»СЊСЃС‚РІР°, С‡С‚Рѕ С‚СЂРµРє СЃРѕР·РґР°РЅ РјРЅРѕСЋ? РќРµР·РЅР°СЋ, РјРѕР¶РµС‚ СЏ #Р±Р»Р°РЅ Рё РїРѕС‚РµСЂСЏР» .С„Р»Рї С„Р°Р№Р» РїСЂРѕРµРєС‚Р°?) Р”Р°, РјРѕР¶РµС‚Рµ РїРѕСЃРїСЂР°С€РёРІР°С‚СЊ Сѓ СЃРІРѕРёС…, РєС‚Рѕ Р±СѓРґРµС‚ Р·Р°РіСЂСѓР¶Р°С‚СЊ, РµСЃР»Рё СЌС‚Рѕ Р•СЂР°СЃС‹Р» Р±СѓРґРµС‚ Р·Р°РіСЂСѓР¶Р°С‚СЊ - С‚С‹ Р¶Рµ РїРѕРјРЅРёС€СЊ, СЏ СЃРєРёРґС‹РІР°Р» С‚Р°РєРѕРµ, Рё С‚С‹ РµС‰Рµ РїРёСЃР°Р» -РЅСѓ РєР°РєРѕР№ С„Р°СЃС‚ С„СѓСЂРё рџ­. РџРѕСЌС‚РѕРјСѓ, С‚СЂРµРє РїРѕР»РЅРѕСЃС‚СЊСЋ РјРѕР№, С‚РѕР»СЊРєРѕ СЏ РјРѕРі С‚Р°РєРѕРµ РіРѕРІРЅРѕ СЃРґРµР»Р°С‚СЊ вњЊпёЏ\r\n\r\nQ: Р”РѕРї. РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё:\r\nA: РџСЂРѕРјРѕ РїРѕРґРґРµСЂР¶РєР° СЂРµР»РёР·Р° (РџРёС‚С‡РёРЅРі РІ Р РµРґР°РєС†РёРѕРЅРЅС‹Рµ РїР»РµР№Р»РёСЃС‚С‹ РїР»РѕС‰Р°РґРѕРє)\r\n\r\n=====\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Apple Music:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Spotify:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\n\r\n##########\r\n\r\n114618458STRADAMUSIC\r\n\r\nQ: Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°:\r\nA: Single (1 С‚СЂРµРє)\r\n\r\nQ: РћСЃРЅРѕРІРЅРѕР№ Р°СЂС‚РёСЃС‚(С‹)/РЅРёРєРЅРµР№Рј(С‹):\r\nA: Ekirey (???)\r\n\r\nQ: РќР°Р·РІР°РЅРёРµ С‚СЂРµРєР°:\r\nA: Far Reaches\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ РѕР±Р»РѕР¶РєРµ:\r\nA: Р§Р°СЃС‚РёС‡РЅРѕ\r\n\r\nQ: РџРѕРґР¶Р°РЅСЂ:\r\nA: Ambient\r\n\r\nQ: Р–Р°РЅСЂ:\r\nA: Chill Out\r\n\r\nQ: РРјСЏ Рё Р¤Р°РјРёР»РёСЏ Р°СЂС‚РёСЃС‚Р° (РќР° СЂСѓСЃСЃРєРѕРј, Р»РёР±Рѕ Р°РЅРіР»РёР№СЃРєРѕРј):\r\nA: Timofeev Roman (???)\r\n\r\n=====\r\nQ: РќРµРЅРѕСЂРјР°С‚РёРІРЅР°СЏ Р»РµРєСЃРёРєР°:\r\nA: РќРµС‚\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ С‚СЂРµРєРµ:\r\nA: Р‘РµР· РР, С‚РІРѕСЂС‡РµСЃС‚РІРѕ С‡РµР»РѕРІРµРєР°\r\n\r\nQ: Р’СЂРµРјСЏ РЅР°С‡Р°Р»Р° РѕС‚СЂС‹РІРєР° (РґР»СЏ Tik-Tok, Apple Music, VK РњСѓР·С‹РєР°)\r\nA: 29\r\n\r\n=====\r\nQ: Р”Р°С‚Р° СЂРµР»РёР·Р°:\r\nA: 15.01.2027\r\n\r\nQ: РџРѕРґРєР»СЋС‡РµРЅРёРµ YouTube Content ID:\r\nA: Р”Р°\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Soundcloud:\r\nA: Р”Р°\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Instagram:\r\nA: Р”Р°\r\n\r\nQ: Р”РѕРї. РєРѕРјРјРµРЅС‚Р°СЂРёР№ Рє СЂРµР»РёР·Сѓ:\r\nA: РџР РђР’Рђ РќРђ РЎРўРћР РћРќРќРР• РњРђРўР•Р РРђР›Р«:\r\n\r\nРўСЂРµРє: Ekirey - Far Reaches\r\n\r\nР—Р°РїРёСЃСЊ С€СѓРјР° РєРѕРјРЅР°С‚С‹: Conference Room RoomTone\r\nРСЃС‚РѕС‡РЅРёРє: Freesound.org\r\nРђРІС‚РѕСЂ Р·Р°РїРёСЃРё: Gokiaranger (ID: 870242)\r\nРџСЂСЏРјР°СЏ СЃСЃС‹Р»РєР°: https://freesound.org/s/8\r\n\r\nQ: Р”РѕРї. РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё:\r\nA: РџСЂРѕРјРѕ РїРѕРґРґРµСЂР¶РєР° СЂРµР»РёР·Р° (РџРёС‚С‡РёРЅРі РІ Р РµРґР°РєС†РёРѕРЅРЅС‹Рµ РїР»РµР№Р»РёСЃС‚С‹ РїР»РѕС‰Р°РґРѕРє)\r\n\r\n=====\r\n\r\n\r\n##########\r\n\r\n772443858STRADAMUSIC\r\n\r\nQ: Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°:\r\nA: EP (2-5 С‚СЂРµРєРѕРІ)\r\n\r\nQ: РћСЃРЅРѕРІРЅРѕР№ Р°СЂС‚РёСЃС‚(С‹)/РЅРёРєРЅРµР№Рј(С‹):\r\nA: Ayzer (???)\r\n\r\nQ: РќР°Р·РІР°РЅРёРµ СЂРµР»РёР·Р°:\r\nA: РЎРѕ РјРЅРѕР№\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ РѕР±Р»РѕР¶РєРµ:\r\nA: РќРµС‚\r\n\r\nQ: РџРѕРґР¶Р°РЅСЂ:\r\nA: Lovers Rock\r\n\r\nQ: Р–Р°РЅСЂ:\r\nA: Rock\r\n\r\nQ: РРјСЏ Рё Р¤Р°РјРёР»РёСЏ Р°СЂС‚РёСЃС‚Р° (РќР° СЂСѓСЃСЃРєРѕРј, Р»РёР±Рѕ Р°РЅРіР»РёР№СЃРєРѕРј):\r\nA: Р”РѕРєСѓС‡Р°РµРІ РЎС‚РµРїР°РЅ (???)\r\n\r\n=====\r\nРЎРѕ РјРЅРѕР№; РЎРѕ РјРЅРѕР№ (Instrumental)\r\n\r\nQ: РќРµРЅРѕСЂРјР°С‚РёРІРЅР°СЏ Р»РµРєСЃРёРєР°:\r\nA: РќРµС‚\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ С‚СЂРµРєРµ:\r\nA: Р‘РµР· РР, С‚РІРѕСЂС‡РµСЃС‚РІРѕ С‡РµР»РѕРІРµРєР°\r\n\r\nQ: Р’СЂРµРјСЏ РЅР°С‡Р°Р»Р° РѕС‚СЂС‹РІРєР° (РґР»СЏ Tik-Tok, Apple Music, VK РњСѓР·С‹РєР°)\r\nA: 0\r\n\r\n=====\r\nQ: Р”Р°С‚Р° СЂРµР»РёР·Р°:\r\nA: 16.12.2026\r\n\r\nQ: Р”Р°С‚Р° РЅР°С‡Р°Р»Р° РїСЂРµРґР·Р°РєР°Р·Р° iTunes:\r\nA: РЎСЂР°Р·Сѓ РїРѕСЃР»Рµ Р·Р°РіСЂСѓР·РєРё\r\n\r\nQ: РџРѕРґРєР»СЋС‡РµРЅРёРµ YouTube Content ID:\r\nA: Р”Р°\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Soundcloud:\r\nA: Р”Р°\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Instagram:\r\nA: Р”Р°\r\n\r\nQ: Р”РѕРї. РєРѕРјРјРµРЅС‚Р°СЂРёР№ Рє СЂРµР»РёР·Сѓ:\r\nA: РјРѕР¶РЅРѕ РЅР°Р№С‚Рё Р°СЂС‚РёСЃС‚Р° РїРѕ РїРµСЃРЅРµ We Are Us\r\n\r\nQ: Р”РѕРї. РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё:\r\nA: РЈСЃС‚Р°РЅРѕРІРєР° РїСЂРµРґР·Р°РєР°Р·Р° РІ iTunes, РўРµРєСЃС‚/РЎРёРЅС…СЂРѕРЅРёР·РёСЂРѕРІР°РЅРЅС‹Р№ (РљР°СЂР°РѕРєРµ) С‚РµРєСЃС‚, РџСЂРѕРјРѕ РїРѕРґРґРµСЂР¶РєР° СЂРµР»РёР·Р° (РџРёС‚С‡РёРЅРі РІ Р РµРґР°РєС†РёРѕРЅРЅС‹Рµ РїР»РµР№Р»РёСЃС‚С‹ РїР»РѕС‰Р°РґРѕРє)\r\n\r\n=====\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Apple Music:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Spotify:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\nвљ  РќР•РР—Р’Р•РЎРўРќР«Р• РџРћР›РЇ (СЃРєСЂРёРїС‚ РЅРµ Р·РЅР°РµС‚, С‡С‚Рѕ СЃ РЅРёРјРё РґРµР»Р°С‚СЊ):\r\nQ: РЎСЃС‹Р»РєР° РЅР° СЃРєР°С‡РёРІР°РЅРёРµ С‚РµРєСЃС‚Р° РїРµСЃРЅРё/РїРµСЃРµРЅ:\r\nA: https://drive.google.com/drive/folders/1s9L4cVk5F8BoFBJCsYgEp6NpkFUXAooy?usp=drive_link\r\n\r\n\r\n##########\r\n\r\n338996791STRADAMUSIC\r\n\r\nQ: Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°:\r\nA: Single (1 С‚СЂРµРє)\r\n\r\nQ: РћСЃРЅРѕРІРЅРѕР№ Р°СЂС‚РёСЃС‚(С‹)/РЅРёРєРЅРµР№Рј(С‹):\r\nA: TRAVINSKY (???)\r\n\r\nQ: РќР°Р·РІР°РЅРёРµ С‚СЂРµРєР°:\r\nA: Night flicker\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ РѕР±Р»РѕР¶РєРµ:\r\nA: Р§Р°СЃС‚РёС‡РЅРѕ\r\n\r\nQ: РџРѕРґР¶Р°РЅСЂ:\r\nA: Melodic House \u0026 Techno\r\n\r\nQ: Р–Р°РЅСЂ:\r\nA: House\r\n\r\nQ: РРјСЏ Рё Р¤Р°РјРёР»РёСЏ Р°СЂС‚РёСЃС‚Р° (РќР° СЂСѓСЃСЃРєРѕРј, Р»РёР±Рѕ Р°РЅРіР»РёР№СЃРєРѕРј):\r\nA: РђСЂС‚С‘Рј РўСЂР°РІРёРЅСЃРєРёР№ (???)\r\n\r\n=====\r\nQ: РќРµРЅРѕСЂРјР°С‚РёРІРЅР°СЏ Р»РµРєСЃРёРєР°:\r\nA: РќРµС‚\r\n\r\nQ: РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ С‚СЂРµРєРµ:\r\nA: Р‘РµР· РР, С‚РІРѕСЂС‡РµСЃС‚РІРѕ С‡РµР»РѕРІРµРєР°\r\n\r\nQ: Р’СЂРµРјСЏ РЅР°С‡Р°Р»Р° РѕС‚СЂС‹РІРєР° (РґР»СЏ Tik-Tok, Apple Music, VK РњСѓР·С‹РєР°)\r\nA: 59\r\n\r\n=====\r\nQ: Р”Р°С‚Р° СЂРµР»РёР·Р°:\r\nA: 30.12.2026\r\n\r\nQ: РџРѕРґРєР»СЋС‡РµРЅРёРµ YouTube Content ID:\r\nA: Р”Р°\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Soundcloud:\r\nA: Р”Р°\r\n\r\nQ: Р”РёСЃС‚СЂРёР±СѓС†РёСЏ РІ Instagram:\r\nA: Р”Р°\r\n\r\nQ: Р”РѕРї. РІРѕР·РјРѕР¶РЅРѕСЃС‚Рё:\r\nA: РџСЂРѕРјРѕ РїРѕРґРґРµСЂР¶РєР° СЂРµР»РёР·Р° (РџРёС‚С‡РёРЅРі РІ Р РµРґР°РєС†РёРѕРЅРЅС‹Рµ РїР»РµР№Р»РёСЃС‚С‹ РїР»РѕС‰Р°РґРѕРє)\r\n\r\n=====\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Apple Music:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ\r\n\r\nQ: РџСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Spotify:\r\nA: РЈРєР°Р·С‹РІР°Р» СЂР°РЅРµРµ";
+
+      const PREFIXES = {
+        format: ["Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°"],
+        artists: ["РћСЃРЅРѕРІРЅРѕР№ Р°СЂС‚РёСЃС‚"],
+        trackTitle: ["РќР°Р·РІР°РЅРёРµ С‚СЂРµРєР°"],
+        releaseTitle: ["РќР°Р·РІР°РЅРёРµ СЂРµР»РёР·Р°"],
+        fio: ["РРјСЏ Рё Р¤Р°РјРёР»РёСЏ Р°СЂС‚РёСЃС‚Р°"],
+        excerpt: ["Р’СЂРµРјСЏ РЅР°С‡Р°Р»Р° РѕС‚СЂС‹РІРєР°"],
+        releaseDate: ["Р”Р°С‚Р° СЂРµР»РёР·Р°"],
+        preorder: ["Р”Р°С‚Р° РЅР°С‡Р°Р»Р° РїСЂРµРґР·Р°РєР°Р·Р° iTunes"],
+        appleLink: ["РЎСЃС‹Р»РєР° РЅР° РїСЂРѕС„РёР»СЊ Р°СЂС‚РёСЃС‚Р° РІ Apple Music"],
+        comment: ["Р”РѕРї. РєРѕРјРјРµРЅС‚Р°СЂРёР№ Рє СЂРµР»РёР·Сѓ"]
+      };
+
+      const REFERENCE_PREFIXES = [
+        "Р¤РѕСЂРјР°С‚ СЂРµР»РёР·Р°", "Р–Р°РЅСЂ", "РџРѕРґР¶Р°РЅСЂ",
+        "РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ РѕР±Р»РѕР¶РєРµ", "РСЃРїРѕР»СЊР·РѕРІР°РЅРёРµ РР РІ С‚СЂРµРєРµ",
+        "РђРІС‚РѕСЂСЃС‚РІРѕ РјСѓР·С‹РєРё", "РђРІС‚РѕСЂСЃС‚РІРѕ СЃР»РѕРІ", "Рсполнение", "Вокал", "Обработка записи",
+        "Ненормативная лексика", "Подключение YouTube Content ID",
+        "Дистрибуция в Soundcloud", "Дистрибуция в Instagram",
+        "Профиль артиста в Apple Music", "Профиль артиста в Spotify"
+      ];
+
+      function startsWithAny(text, prefixes) {
+        const normalized = text.trim().toLocaleLowerCase("ru");
+        return prefixes.some(prefix => normalized.startsWith(prefix.toLocaleLowerCase("ru")));
+      }
+
+      function splitForms(text) {
+        return text.split(/^\s*##########\s*$/m)
+          .map(part => part.trim())
+          .filter(Boolean);
+      }
+
+      function parseForm(text) {
+        const lines = text.replace(/\r\n?/g, "\n").split("\n");
+        const headerIndex = lines.findIndex(line => line.trim());
+        const header = headerIndex < 0 ? "" : lines[headerIndex].trim();
+        const blocks = [[]];
+        let blockIndex = 0;
+
+        for (const line of lines.slice(headerIndex + 1)) {
+          if (/^\s*={5,}\s*$/.test(line)) {
+            blocks.push([]);
+            blockIndex += 1;
+          } else {
+            blocks[blockIndex].push(line);
+          }
+        }
+
+        const fields = [];
+        const rawLines = [];
+        const items = [];
+        for (let index = 0; index < blocks.length; index += 1) {
+          let current = null;
+          const flush = () => {
+            if (current) {
+              current.answer = current.answer.join("\n").trim();
+              current = null;
+            }
+          };
+          for (const line of blocks[index]) {
+            if (/^\s*Q:\s*/.test(line)) {
+              flush();
+              current = { question: line.replace(/^\s*Q:\s*/, "").trim(), answer: [], block: index };
+              fields.push(current);
+              items.push({ type: "field", field: current });
+            } else if (/^\s*A:\s*/.test(line) && current && current.answer.length === 0) {
+              current.answer.push(line.replace(/^\s*A:\s*/, ""));
+            } else if (current) {
+              current.answer.push(line);
+            } else if (line.trim()) {
+              const rawLine = { text: line.trim(), block: index };
+              rawLines.push(rawLine);
+              items.push({ type: "raw", line: rawLine });
+            }
+          }
+          flush();
+        }
+        return { header, fields, rawLines, items };
+      }
+
+      function valuesFor(fields, key) {
+        return fields.filter(field => startsWithAny(field.question, PREFIXES[key]));
+      }
+
+      function valueFor(fields, key) {
+        const field = valuesFor(fields, key)[0];
+        return field ? field.answer : "";
+      }
+
+      function splitPeople(value) {
+        const entries = [];
+        for (const line of value.split(/\n+/)) {
+          let depth = 0;
+          let start = 0;
+          for (let index = 0; index <= line.length; index += 1) {
+            const character = line[index];
+            if (character === "(") depth += 1;
+            if (character === ")") depth = Math.max(0, depth - 1);
+            if ((character === "," && depth === 0) || index === line.length) {
+              const entry = line.slice(start, index).trim();
+              if (entry) entries.push(entry);
+              start = index + 1;
+            }
+          }
+        }
+        return entries.map(entry => {
+          const match = entry.match(/^(.*?)\s*\(([^()]*)\)(?:\s*\(\?\?\?\))?\s*$/);
+          return match
+            ? { name: match[1].trim(), role: match[2].trim() }
+            : { name: entry.trim(), role: "" };
+        }).filter(person => person.name);
+      }
+
+      function trackValue(line) {
+        const withoutNumber = line.replace(/^\s*\d+\s*[.)]\s*/, "");
+        const separator = withoutNumber.indexOf(" - ");
+        if (separator < 0) {
+          return { title: line, artists: [], warning: true };
+        }
+
+        const before = withoutNumber.slice(0, separator).trim();
+        const after = withoutNumber.slice(separator + 3).trim();
+        if (!before || !after) {
+          return { title: line, artists: [], warning: true };
+        }
+
+        const beforeArtists = splitTrackArtists(before);
+        const afterArtists = splitTrackArtists(after);
+        const isReversed = beforeArtists.length === 1 && afterArtists.length > 1;
+        const left = isReversed ? after : before;
+        const right = isReversed ? before : after;
+        const title = right.trim();
+        const artists = splitTrackArtists(left);
+
+        if (!title || !artists.length) {
+          return { title: line, artists: [], warning: true };
+        }
+        return { title, artists, warning: false };
+      }
+
+      function splitTrackArtists(value) {
+        const artists = [];
+        const delimiter = /,|&|\s+(?:feat\.?|ft\.)\s*/ig;
+        let start = 0;
+        let depth = 0;
+        for (let index = 0; index < value.length; index += 1) {
+          if (value[index] === "(") depth += 1;
+          else if (value[index] === ")") depth = Math.max(0, depth - 1);
+          if (depth !== 0) continue;
+          delimiter.lastIndex = index;
+          const match = delimiter.exec(value);
+          if (match && match.index === index) {
+            const name = value.slice(start, index).trim();
+            if (name) artists.push(name);
+            start = delimiter.lastIndex;
+            index = delimiter.lastIndex - 1;
+          }
+        }
+        const finalArtist = value.slice(start).trim();
+        if (finalArtist) artists.push(finalArtist);
+        return artists.map(artist => splitPeople(artist)[0]).filter(Boolean);
+      }
+
+      function matchesQuestion(field, key) {
+        return startsWithAny(field.question, PREFIXES[key]);
+      }
+
+      function isReference(field) {
+        return startsWithAny(field.question, REFERENCE_PREFIXES);
+      }
+
+      function element(tag, className, text) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (text !== undefined) node.textContent = text;
+        return node;
+      }
+
+      function addFieldRow(parent, title, reference) {
+        const section = element("section", "section");
+        const label = title.replace(/:\s*$/, "");
+        section.append(element("h3", "section-title", label));
+        const fields = element("div", "fields");
+        if (reference) fields.classList.add("reference-value");
+        section.append(fields);
+        parent.append(section);
+        return fields;
+      }
+
+      async function copyValue(button, value) {
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(value);
+          } else {
+            throw new Error("Clipboard API unavailable");
+          }
+        } catch (clipboardError) {
+          const fallback = document.createElement("textarea");
+          fallback.value = value;
+          fallback.setAttribute("readonly", "");
+          fallback.style.position = "fixed";
+          fallback.style.left = "-9999px";
+          document.body.append(fallback);
+          fallback.select();
+          let copied = false;
+          try {
+            copied = document.execCommand("copy");
+          } finally {
+            fallback.remove();
+          }
+          if (!copied) throw clipboardError;
+        }
+
+        button.classList.add("copied", "just-copied");
+        const status = button.querySelector(".copy-state");
+        status.textContent = "Скопировано ✓";
+        window.setTimeout(() => {
+          button.classList.remove("just-copied");
+          status.textContent = "✓";
+        }, 1000);
+      }
+
+      function copyButton(value, role) {
+        const button = element("button", "copy-field");
+        button.type = "button";
+        button.title = "Нажмите, чтобы скопировать";
+        const text = element("span", "copy-value", value);
+        button.append(text);
+        if (role !== undefined && role !== "") {
+          const missingRole = role === "???";
+          const badge = element("span", "role-badge" + (missingRole ? " missing" : ""),
+            missingRole ? "роль не указана" : role);
+          button.append(badge);
+        }
+        button.append(element("span", "copy-state", ""));
+        button.addEventListener("click", async () => {
+          try {
+            await copyValue(button, value);
+          } catch (error) {
+            const status = button.querySelector(".copy-state");
+            status.textContent = "Не скопировано";
+            status.setAttribute("aria-label", "Не удалось скопировать");
+          }
+        });
+        return button;
+      }
+
+      function addReferenceValue(target, value) {
+        target.append(element("div", "reference reference-row", value || "—"));
+      }
+
+      function renderUnknown(parent, unknownFields, unknownRaw) {
+        if (!unknownFields.length && !unknownRaw.length) return;
+        const section = element("section", "section unknown");
+        section.append(element("h3", "", "⚠ Непонятное"));
+        for (const field of unknownFields) {
+          const item = element("div", "unknown-item");
+          item.append(element("div", "unknown-question", field.question));
+          item.append(element("div", "unknown-answer", field.answer));
+          section.append(item);
+        }
+        for (const line of unknownRaw) {
+          section.append(element("div", "unknown-item unknown-answer", line));
+        }
+        parent.append(section);
+      }
+
+      function renderCard(formText, index) {
+        const parsed = parseForm(formText);
+        const { header, fields, items } = parsed;
+        const card = element("article", "card");
+        card.setAttribute("aria-label", "Анкета " + (index + 1));
+
+        const paid = /(?:^|\s|\+)P(?:\s|\+|$)/i.test(header) || /PSTRADAMUSIC$/i.test(header);
+        const title = valueFor(fields, "trackTitle") || valueFor(fields, "releaseTitle");
+        const headerRow = element("header", "card-header");
+        const headInfo = element("div", "header-main");
+        headInfo.append(copyButton(header || "—"));
+        if (title) headInfo.append(element("div", "header-title", title));
+        headerRow.append(headInfo);
+        if (paid) headerRow.append(element("span", "paid-badge", "ПЛАТНАЯ"));
+        card.append(headerRow);
+
+        const consumed = new Set();
+        const format = valueFor(fields, "format");
+        const isSingle = /^single\b/i.test(format.trim());
+        const titleKey = isSingle ? "trackTitle" : "releaseTitle";
+        const fallbackTitleKey = isSingle ? "releaseTitle" : "trackTitle";
+        const unknownFields = [];
+        const unknownRaw = [];
+        const comments = valuesFor(fields, "comment");
+        comments.forEach(field => consumed.add(field));
+
+        const mainArtists = valuesFor(fields, "artists")
+          .flatMap(field => splitTrackArtists(field.answer))
+          .map(person => person.name.toLocaleLowerCase("ru"))
+          .sort();
+        let trackCount = 0;
+
+        function appendTrack(parent, line) {
+          trackCount += 1;
+          const trackIndex = trackCount;
+          const parsedTrack = trackValue(line);
+          if (parsedTrack.warning) {
+            const warning = addFieldRow(parent, "Трек " + trackIndex);
+            const button = copyButton(parsedTrack.title);
+            button.prepend(element("span", "warning-badge", "⚠"));
+            button.title = "Строка не распознана — копируется целиком";
+            warning.append(button);
+            return;
+          }
+
+          const track = element("section", "track-entry");
+          track.append(element("h4", "track-entry-title", "Трек " + trackIndex));
+          const trackArtistNames = parsedTrack.artists.map(person => person.name.toLocaleLowerCase("ru")).sort();
+          const sameArtists = mainArtists.length === trackArtistNames.length &&
+            mainArtists.every((artist, index) => artist === trackArtistNames[index]);
+          const artistPart = element("div", "track-part track-artists " + (sameArtists ? "same" : "different"));
+          artistPart.append(element("div", "track-part-label", "Артисты трека"));
+          const artistFields = element("div", "fields");
+          for (const person of parsedTrack.artists) {
+            artistFields.append(copyButton(person.name, person.role));
+          }
+          artistPart.append(artistFields);
+          track.append(artistPart);
+
+          const titlePart = element("div", "track-part");
+          titlePart.append(element("div", "track-part-label", "Название"));
+          const titleFields = element("div", "fields");
+          titleFields.append(copyButton(parsedTrack.title));
+          titlePart.append(titleFields);
+          track.append(titlePart);
+          parent.append(track);
+        }
+
+        function appendReleaseDate(target, value) {
+          const button = copyButton(value);
+          const date = value.match(/^\s*(\d{2})\.(\d{2})\.(\d{4})\b/);
+          if (date) {
+            const release = new Date(Number(date[3]), Number(date[2]) - 1, Number(date[1]));
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            if (release.getFullYear() === Number(date[3]) &&
+                release.getMonth() === Number(date[2]) - 1 &&
+                release.getDate() === Number(date[1]) && release < today) {
+              button.append(element("span", "warning-badge", "⚠ дата прошла"));
+            }
+          }
+          target.append(button);
+        }
+
+        for (const item of items) {
+          if (item.type === "raw") {
+            if (item.line.block === 1) {
+              appendTrack(card, item.line.text);
+            } else {
+              unknownRaw.push(item.line.text);
+            }
+            continue;
+          }
+
+          const field = item.field;
+          const question = field.question.replace(/:\s*$/, "");
+          if (matchesQuestion(field, "comment")) continue;
+
+          if (isReference(field)) {
+            consumed.add(field);
+            const target = addFieldRow(card, question, true);
+            addReferenceValue(target, field.answer);
+            continue;
+          }
+
+          if (startsWithAny(question, ["Перечисление треков"])) {
+            consumed.add(field);
+            for (const line of field.answer.split("\n").filter(line => line.trim())) {
+              appendTrack(card, line.trim());
+            }
+            continue;
+          }
+
+          const personKey = matchesQuestion(field, "artists") ? "artists"
+            : matchesQuestion(field, "fio") ? "fio" : null;
+          if (personKey) {
+            consumed.add(field);
+            const target = addFieldRow(card, question);
+            for (const person of splitPeople(field.answer)) {
+              target.append(copyButton(person.name, person.role));
+            }
+            continue;
+          }
+
+          if (matchesQuestion(field, titleKey) || matchesQuestion(field, fallbackTitleKey)) {
+            consumed.add(field);
+            const target = addFieldRow(card, question);
+            if (field.answer) target.append(copyButton(field.answer));
+            continue;
+          }
+
+          if (matchesQuestion(field, "excerpt") ||
+              matchesQuestion(field, "releaseDate") ||
+              matchesQuestion(field, "preorder") ||
+              matchesQuestion(field, "appleLink")) {
+            consumed.add(field);
+            const target = addFieldRow(card, question);
+            if (field.answer) {
+              if (matchesQuestion(field, "releaseDate")) appendReleaseDate(target, field.answer);
+              else target.append(copyButton(field.answer));
+            }
+            continue;
+          }
+
+          unknownFields.push(field);
+        }
+
+        for (const field of fields) {
+          if (!consumed.has(field) && !unknownFields.includes(field)) unknownFields.push(field);
+        }
+        renderUnknown(card, unknownFields, unknownRaw);
+        for (const field of comments) {
+          if (!field.answer) continue;
+          const note = element("section", "section");
+          note.append(element("h3", "section-title", "Комментарий к релизу"));
+          note.append(element("p", "plain-note", field.answer));
+          card.append(note);
+        }
+        return card;
+      }
+
+      function buildCards() {
+        inputError.hidden = true;
+        inputError.textContent = "";
+        const forms = splitForms(sourceText.value);
+        if (!forms.length) {
+          downloadPageButton.disabled = true;
+          inputError.textContent = "Вставьте текст анкет или выберите .txt файл.";
+          inputError.hidden = false;
+          return;
+        }
+        cardsRoot.replaceChildren(...forms.map(renderCard));
+        formCount.textContent = "Карточек: " + forms.length;
+        downloadPageButton.disabled = false;
+        inputPanel.classList.add("collapsed");
+        toggleInput.textContent = "Показать ввод";
+        toggleInput.setAttribute("aria-expanded", "false");
+      }
+
+      function downloadLandingPage() {
+        if (!cardsRoot.children.length) return;
+        const styles = document.querySelector("style").textContent;
+        const html = `<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Анкеты STRADA Music</title>
+  <style>${styles}</style>
+  <style>
+    .landing-note { margin: 0 0 22px; color: #aeb4c0; }
+    @media print {
+      :root { color-scheme: light; background: #fff; color: #111; }
+      body, .card, .track-entry, .copy-field, .reference-value {
+        background: #fff !important;
+        color: #111 !important;
+      }
+      .card, .copy-field, .reference-value, .track-entry { border-color: #bbb !important; }
+      main { width: 100%; margin: 0; }
+      .copy-state { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Анкеты STRADA Music</h1>
+    <p class="landing-note">Страница содержит данные анкет. Нажмите на значение, чтобы скопировать его.</p>
+    <section id="cards">${cardsRoot.innerHTML}</section>
+  </main>
+  <script>
+    document.addEventListener("click", async event => {
+      const button = event.target.closest(".copy-field");
+      if (!button) return;
+      const value = button.querySelector(".copy-value").textContent;
+      const status = button.querySelector(".copy-state");
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          throw new Error("Clipboard API unavailable");
+        }
+      } catch (clipboardError) {
+        const fallback = document.createElement("textarea");
+        fallback.value = value;
+        fallback.setAttribute("readonly", "");
+        fallback.style.position = "fixed";
+        fallback.style.left = "-9999px";
+        document.body.append(fallback);
+        fallback.select();
+        const copied = document.execCommand("copy");
+        fallback.remove();
+        if (!copied) {
+          status.textContent = "Не скопировано";
+          return;
+        }
+      }
+      button.classList.add("copied", "just-copied");
+      status.textContent = "Скопировано ✓";
+      window.setTimeout(() => {
+        button.classList.remove("just-copied");
+        status.textContent = "✓";
+      }, 1000);
+    });
+  <\/script>
+</body>
+</html>`;
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "ankety.html";
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      document.getElementById("buildButton").addEventListener("click", buildCards);
+      downloadPageButton.addEventListener("click", downloadLandingPage);
+      sourceText.addEventListener("input", () => {
+        downloadPageButton.disabled = true;
+      });
+      toggleInput.addEventListener("click", () => {
+        const collapsed = inputPanel.classList.toggle("collapsed");
+        toggleInput.textContent = collapsed ? "Показать ввод" : "Свернуть ввод";
+        toggleInput.setAttribute("aria-expanded", String(!collapsed));
+      });
+      document.getElementById("fileInput").addEventListener("change", async event => {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        try {
+          sourceText.value = await file.text();
+          downloadPageButton.disabled = true;
+          inputError.hidden = true;
+        } catch (error) {
+          inputError.textContent = "Не удалось прочитать выбранный файл.";
+          inputError.hidden = false;
+        }
+      });
+      sourceText.value = DEFAULT_PARSED_FORMS;
+      buildCards();
+
+    })();
+  </script>
+</body>
+</html>
